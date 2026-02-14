@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Goals - Daily Reading Tracker</title>
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="dashboard-style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .goal-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .goal-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 12px 48px rgba(99, 102, 241, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .card-icon {
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* Monthly Goal Styles */
+        .goal-input-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .goal-input {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            width: 60px;
+            text-align: center;
+        }
+
+        .goal-input:focus {
+            outline: none;
+        }
+
+        .progress-bar-bg {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            width: 0%;
+            background: var(--primary-gradient);
+            transition: width 1s ease;
+        }
+
+        /* Daily Habit Styles */
+        .timer-display {
+            font-size: 48px;
+            font-weight: 800;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            margin: 10px 0;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .btn-control {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-start {
+            background: #51cf66;
+            color: #000;
+        }
+
+        .btn-stop {
+            background: #fa5252;
+            color: white;
+        }
+
+        /* Bucket List Styles */
+        .bucket-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .bucket-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+        }
+
+        .btn-add {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            padding: 0 16px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .bucket-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .bucket-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+
+        .bucket-item:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-delete {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .btn-delete:hover {
+            color: #fa5252;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-5px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                padding: 20px;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .main-content {
+                padding: 24px 16px;
+            }
+
+            .goals-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .goal-card {
+                padding: 24px 20px;
+            }
+
+            .card-title {
+                font-size: 18px;
+            }
+
+            .timer-display {
+                font-size: 40px;
+            }
+
+            .bucket-input-group {
+                flex-direction: column;
+            }
+
+            .btn-add {
+                padding: 12px;
+                width: 100%;
+            }
+
+            .back-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <header class="header">
+        <div class="welcome-section">
+            <h1 class="welcome-text">Your Reading Goals 🎯</h1>
+            <p class="welcome-subtitle">Set targets and crush them!</p>
+        </div>
+        <a href="dashboard.html" class="back-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Dashboard
+        </a>
+    </header>
+
+    <main class="main-content">
+        <div class="goals-grid">
+            <!-- Monthly Goal Card -->
+            <div class="goal-card">
+                <div class="card-header">
+                    <span class="card-icon">📅</span>
+                    <span class="card-title">Monthly Goal</span>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 8px;">Books to read this month</p>
+
+                <div class="goal-input-group">
+                    <button class="btn-delete" onclick="adjustGoal(-1)">➖</button>
+                    <input type="number" id="monthlyGoalInput" class="goal-input" value="5" min="1" readonly>
+                    <button class="btn-delete" onclick="adjustGoal(1)">➕</button>
+                </div>
+
+                <div style="margin-top: 24px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Progress</span>
+                        <span id="monthlyGoalText">0 / 5</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="monthlyGoalBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Habit Timer -->
+            <div class="goal-card">
+                <div class="card-header">
+                    <span class="card-icon">⏱️</span>
+                    <span class="card-title">Daily Reading</span>
+                </div>
+                <p style="color: var(--text-muted);">Track today's reading time</p>
+
+                <div class="timer-display" id="timerDisplay">00:00</div>
+
+                <div class="timer-controls">
+                    <button class="btn-control btn-start" id="startBtn" onclick="toggleTimer()">Start Reading</button>
+                    <button class="btn-control btn-stop" onclick="resetTimer()">Reset</button>
+                </div>
+
+                <div style="margin-top: 20px; text-align: center;">
+                    <span style="color: var(--text-muted); font-size: 14px;">Total today: <span id="totalTimeToday"
+                            style="color: var(--primary-color); font-weight: 700;">0 min</span></span>
+                </div>
+            </div>
+
+            <!-- Bucket List -->
+            <div class="goal-card" style="grid-column: 1 / -1;">
+                <div class="card-header">
+                    <span class="card-icon">📝</span>
+                    <span class="card-title">Book Bucket List</span>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">Books I want to read someday</p>
+
+                <div class="bucket-input-group" style="margin-bottom: 20px;">
+                    <input type="text" id="bucketInput" class="bucket-input" placeholder="Enter book title...">
+                    <button class="btn-add" onclick="addToBucketList()">Add</button>
+                </div>
+
+                <ul class="bucket-list" id="bucketList">
+                    <!-- Items injected by JS -->
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <svg class="sun-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" />
+            <path
+                d="M12 1V3M12 21V23M23 12H21M3 12H1M20.49 20.49L19.07 19.07M4.93 4.93L3.51 3.51M20.49 3.51L19.07 4.93M4.93 19.07L3.51 20.49"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <svg class="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+            style="display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </button>
+
+    <script src="goals-script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./service-worker.js')
+                .then(reg => console.log('SW registered:', reg.scope))
+                .catch(err => console.log('SW registration failed:', err));
+        }
+    </script>
+</body>
+
+</html>

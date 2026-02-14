@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Statistics - Daily Reading Tracker</title>
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="dashboard-style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .stats-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 12px 48px rgba(99, 102, 241, 0.2);
+        }
+
+        .stats-value {
+            font-size: 48px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .stats-label {
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            margin-top: 48px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+        }
+
+        .category-breakdown {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .cat-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .cat-name {
+            width: 100px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .progress-bar-bg {
+            flex: 1;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .progress-bar-fill.easy {
+            background: #51cf66;
+        }
+
+        .progress-bar-fill.medium {
+            background: #fab005;
+        }
+
+        .progress-bar-fill.hard {
+            background: #fa5252;
+        }
+
+        .cat-count {
+            width: 40px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-5px);
+        }
+
+        /* Achievements Styling */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .achievement-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            opacity: 0.4;
+            filter: grayscale(1);
+            transition: all 0.4s ease;
+        }
+
+        .achievement-card.unlocked {
+            opacity: 1;
+            filter: grayscale(0);
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: scale(1.05);
+        }
+
+        .achievement-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .achievement-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .achievement-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Insights Logic */
+        .insight-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .insight-row:last-child {
+            border-bottom: none;
+        }
+
+        .insight-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .insight-value {
+            font-weight: 700;
+            color: white;
+        }
+
+        .goal-container {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .goal-progress-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                padding: 20px;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .main-content {
+                padding: 24px 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .chart-container {
+                padding: 24px 16px;
+                margin-top: 32px;
+                border-radius: 20px;
+            }
+
+            .stats-value {
+                font-size: 36px;
+            }
+
+            .cat-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .cat-name {
+                width: 100%;
+                font-size: 14px;
+            }
+
+            .progress-bar-bg {
+                width: 100%;
+            }
+
+            .achievements-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 12px;
+            }
+
+            .back-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <header class="header">
+        <div class="welcome-section">
+            <h1 class="welcome-text">Reading Insights 📊</h1>
+            <p class="welcome-subtitle" id="userGreeting">Your progress at a glance</p>
+        </div>
+        <a href="dashboard.html" class="back-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Dashboard
+        </a>
+    </header>
+
+    <main class="main-content">
+        <div class="stats-grid">
+            <div class="stats-card">
+                <div class="stats-value" id="totalBooks">0</div>
+                <div class="stats-label">Books Read</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-value" id="readingStreak">0</div>
+                <div class="stats-label">Current Streak</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-value" id="categoriesCount">0</div>
+                <div class="stats-label">Favorite Level</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="goal-container">
+                <h3>Monthly Reading Goal</h3>
+                <div class="stats-value" id="monthlyGoalProgress">0/5</div>
+                <div class="progress-bar-bg" style="max-width: 400px; margin: 15px auto;">
+                    <div class="progress-bar-fill medium" id="goalProgressBar" style="width: 0%"></div>
+                </div>
+                <p class="goal-progress-text" id="goalStatus">Keep reading to reach your goal!</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="chart-container" style="margin-top: 0;">
+                <h3>Reading Insights</h3>
+                <div class="category-breakdown">
+                    <div class="insight-row">
+                        <span class="insight-label">Best Reading Day</span>
+                        <span class="insight-value" id="bestDay">-</span>
+                    </div>
+                    <div class="insight-row">
+                        <span class="insight-label">Avg. Books / Month</span>
+                        <span class="insight-value" id="avgBooks">0</span>
+                    </div>
+                    <div class="insight-row">
+                        <span class="insight-label">Longest Streak</span>
+                        <span class="insight-value" id="maxStreak">0 Days</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container" style="margin-top: 0;">
+                <h3>Category Distribution</h3>
+                <div class="category-breakdown" id="categoryBreakdown">
+                    <!-- Rows injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>Achievements</h3>
+            <div class="achievements-grid" id="achievementsGrid">
+                <div class="achievement-card" id="ach-bronze">
+                    <span class="achievement-icon">🥉</span>
+                    <div class="achievement-name">Bronze Reader</div>
+                    <div class="achievement-desc">Read 5 books</div>
+                </div>
+                <div class="achievement-card" id="ach-silver">
+                    <span class="achievement-icon">🥈</span>
+                    <div class="achievement-name">Silver Reader</div>
+                    <div class="achievement-desc">Read 10 books</div>
+                </div>
+                <div class="achievement-card" id="ach-gold">
+                    <span class="achievement-icon">🥇</span>
+                    <div class="achievement-name">Gold Reader</div>
+                    <div class="achievement-desc">Read 20 books</div>
+                </div>
+                <div class="achievement-card" id="ach-streak">
+                    <span class="achievement-icon">🔥</span>
+                    <div class="achievement-name">Streak Master</div>
+                    <div class="achievement-desc">7 day streak</div>
+                </div>
+                <div class="achievement-card" id="ach-adventurer">
+                    <span class="achievement-icon">🌍</span>
+                    <div class="achievement-name">Adventurer</div>
+                    <div class="achievement-desc">All levels read</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>Reading Activity (Last 7 Days)</h3>
+            <div style="height: 300px; margin-top: 20px;">
+                <canvas id="activityChart"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <svg class="sun-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" />
+            <path
+                d="M12 1V3M12 21V23M23 12H21M3 12H1M20.49 20.49L19.07 19.07M4.93 4.93L3.51 3.51M20.49 3.51L19.07 4.93M4.93 19.07L3.51 20.49"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <svg class="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+            style="display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </button>
+
+    <script src="statistics-script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./service-worker.js')
+                .then(reg => console.log('SW registered:', reg.scope))
+                .catch(err => console.log('SW registration failed:', err));
+        }
+    </script>
+</body>
+
+</html>

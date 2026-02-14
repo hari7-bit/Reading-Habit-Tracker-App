@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Little Red and the Whispering Forest</title>
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="dashboard-style.css">
+    <link rel="stylesheet" href="story-style.css">
+</head>
+
+<body>
+    <div class="background">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="welcome-section">
+            <h1 class="welcome-text">📖 Reading Time</h1>
+            <p class="welcome-subtitle" id="userGreeting">Enjoy your story!</p>
+        </div>
+        <button class="btn-back" onclick="window.location.href='books.html'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+            </svg>
+            Back to Books
+        </button>
+    </header>
+
+    <!-- Story Content -->
+    <main class="main-content">
+        <article class="story-container">
+
+            <!-- Book Cover & Title -->
+            <div class="story-header">
+                <img src="" id="storyCover" alt="Book Cover" class="story-cover">
+                <div class="story-title-section">
+                    <h1 class="story-title" id="storyTitle">Loading story...</h1>
+                    <div class="story-meta">
+                        <span class="story-category" id="storyCategory">Category</span>
+                        <span class="story-time">⏱️ 5 min read</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story Text -->
+            <div class="story-content" id="storyBody">
+                <!-- Content will be injected here -->
+            </div>
+
+            <!-- Story Actions -->
+            <div class="story-actions">
+                <button class="btn-primary" onclick="markStoryAsRead()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 11l3 3L22 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    Mark as Read
+                </button>
+            </div>
+
+        </article>
+
+        <!-- Debug Overlay (Hidden by default) -->
+        <div id="debugOverlay" class="debug-overlay" style="display: none;">
+            <h3>🔍 Story Debug Mode</h3>
+            <div id="debugInfo"></div>
+            <button onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+        </div>
+    </main>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <svg class="sun-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" />
+            <path
+                d="M12 1V3M12 21V23M23 12H21M3 12H1M20.49 20.49L19.07 19.07M4.93 4.93L3.51 3.51M20.49 3.51L19.07 4.93M4.93 19.07L3.51 20.49"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <svg class="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+            style="display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </button>
+
+    <script src="books-data-v3.js"></script>
+    <script src="story-script-v3.js"></script>
+    <script>
+        let refreshing = false;
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./service-worker.js')
+                .then(reg => console.log('SW registered:', reg.scope))
+                .catch(err => console.log('SW registration failed:', err));
+
+            // Listen for new worker to take control and reload the page
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) {
+                    refreshing = true;
+                    window.location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

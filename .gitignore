@@ -1,0 +1,15 @@
+# System Files
+.DS_Store
+Thumbs.db
+
+# Temporary Files
+*.log
+lt_output.txt
+serveo_output.txt
+
+# Environment
+.env
+
+# Tooling
+.agent/
+.gemini/
